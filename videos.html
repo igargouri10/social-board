@@ -137,7 +137,7 @@ function section(g) {
   const head = `<tr><th>#</th><th>Title</th><th>Stage</th><th>Made</th><th class="num-c">Length</th>${g.platforms.map((p) => `<th>${PL[p]}</th>`).join("")}${views ? `<th class="num-c">YT views</th>` : ""}</tr>`;
   const rows = vids.map((v) => `<tr>
     <td class="n">${v.n}</td>
-    <td class="title">${esc(v.title)}<span class="slug">${esc(v.slug)}</span></td>
+    <td class="title">${esc(v.title)}<span class="slug">${esc(v.slug)}${v.captured ? " · seen by the master agent" : ""}</span></td>
     <td><span class="pill s-${v.stage}"><i></i>${STAGE[v.stage]}</span></td>
     <td class="dim">${esc(fmt(v.made))}</td>
     <td class="num-c dim">${dur(v.duration)}</td>
@@ -151,7 +151,7 @@ function section(g) {
       <div class="bar">${bar}</div>
     </div>
     ${g.note ? `<div class="note">${esc(g.note)}</div>` : ""}
-    <div class="scroll"><table><thead>${head}</thead><tbody>${rows || `<tr><td colspan="9" class="empty">No videos match.</td></tr>`}</tbody></table></div>
+    <div class="scroll"><table><thead>${head}</thead><tbody>${rows || `<tr><td colspan="9" class="empty">${g.videos.length ? "No videos match." : "No posts captured yet."}</td></tr>`}</tbody></table></div>
   </section>`;
 }
 
