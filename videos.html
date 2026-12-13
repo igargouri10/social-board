@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.VIDEOS_URL = "videos.json";</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social: videos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Same widget-board look as index.html: off-white board, white rounded tiles, Geist, one blue. */
+:root {
+  --board: #EBEBE8; --tile: #FFFFFF; --paper: #F8F7F4; --ink: #121212; --black: #0A0A0A;
+  --mute: #9A9A9A; --mute-2: #7A7A7A; --hair: #E6E6E6; --track: #EFEFEC;
+  --blue: #2B59FF; --blue-bg: #E8EEFF; --green: #2EC46B; --green-bg: #E3F7EB; --amber: #B7791F; --amber-bg: #FBF1DC;
+  --red-bg: #FCE8E8; --r: 26px;
+  --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--board); }
+body { color: var(--ink); font: 400 13px/1.35 var(--sans); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+.wrap { max-width: 1640px; margin: 0 auto; padding: 40px 32px 72px; }
+.top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+.brand { font-size: 15px; font-weight: 500; letter-spacing: -.01em; }
+.brand small { display: block; color: var(--mute); font-size: 12px; font-weight: 400; }
+.navlink { font: 500 12px var(--sans); color: var(--ink); text-decoration: none; background: var(--tile); border-radius: 999px; padding: 8px 14px; }
+.navlink:hover { background: var(--black); color: #fff; }
+.seg { display: inline-flex; background: var(--tile); border-radius: 999px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; font: 500 12px var(--sans); color: var(--mute-2); padding: 7px 12px; border-radius: 999px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--black); color: #fff; }
+.seg button:hover:not([aria-pressed="true"]) { color: var(--ink); }
+.seg .n { color: var(--mute); font-weight: 400; margin-left: 3px; }
+.seg button[aria-pressed="true"] .n { color: #8d8d8d; }
+.search { border: 0; background: var(--tile); border-radius: 999px; padding: 9px 14px; font: 400 12.5px var(--sans); min-width: 220px; outline: none; }
+.search:focus { box-shadow: 0 0 0 2px var(--blue); }
+.grow { flex: 1; }
+.mono { font: 400 10.5px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--mute); }
+
+/* totals strip */
+.totals { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+@media (max-width: 900px) { .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.t { background: var(--tile); border-radius: var(--r); padding: 16px 18px; }
+.t.dark { background: var(--black); color: #fff; }
+.cap { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mute); }
+.cap::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--blue); }
+.t.dark .cap { color: rgba(255,255,255,.6); }
+.num { font-weight: 300; font-size: 40px; letter-spacing: -.035em; line-height: 1; margin-top: 12px; }
+
+/* channel sections */
+.ch { background: var(--tile); border-radius: var(--r); padding: 18px 20px 8px; margin-bottom: 16px; }
+.ch-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.ch-name { font-size: 17px; font-weight: 500; letter-spacing: -.015em; }
+.ch-sub { color: var(--mute); font-size: 12px; }
+.bar { display: flex; height: 6px; border-radius: 999px; overflow: hidden; background: var(--track); min-width: 160px; flex: 0 1 260px; }
+.bar i { display: block; height: 100%; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.note { color: var(--mute); font-size: 11.5px; margin: -4px 0 8px; }
+table { width: 100%; min-width: 820px; border-collapse: collapse; }
+th { text-align: left; font: 400 10.5px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--mute); padding: 8px 10px; border-bottom: 1px solid var(--hair); white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--hair); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: var(--paper); }
+td.n { color: var(--mute); width: 34px; font-family: var(--mono); font-size: 11px; }
+td.title { font-weight: 500; min-width: 260px; max-width: 520px; }
+td.title .slug { display: block; font: 400 10.5px var(--mono); color: var(--mute); margin-top: 2px; }
+td.num-c, th.num-c { text-align: right; }
+td.dim { color: var(--mute); white-space: nowrap; }
+.pill { display: inline-flex; align-items: center; gap: 5px; font: 500 11px var(--sans); padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.pill i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.s-posted { background: var(--green-bg); color: #13894A; }
+.s-scheduled { background: var(--blue-bg); color: var(--blue); }
+.s-ready { background: var(--amber-bg); color: var(--amber); }
+.s-production { background: var(--track); color: var(--ink); }
+.s-script { background: var(--track); color: var(--mute-2); }
+.s-skipped { background: var(--red-bg); color: #B4292E; }
+.plat { font-size: 12px; white-space: nowrap; }
+.plat a { color: inherit; text-underline-offset: 3px; }
+.plat .w { color: var(--mute); }
+.empty { color: var(--mute); padding: 14px 10px 18px; }
+.scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">Videos<small>What is made, posted, scheduled and still to make, per channel</small></div>
+    <a class="navlink" href="index.html">Analytics board</a>
+    <div class="seg" id="proj" role="group" aria-label="Project"></div>
+    <div class="seg" id="stage" role="group" aria-label="Stage"></div>
+    <span class="grow"></span>
+    <input class="search" id="q" type="search" placeholder="Search titles" aria-label="Search titles">
+    <span class="mono" id="upd"></span>
+  </div>
+  <div class="totals" id="totals"></div>
+  <div id="list"></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const PL = { youtube: "YouTube", facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok" };
+const PJ = { videoops: "VideoOps", football: "Football", tinyarmy: "Tiny Army", gta: "Speed GTA" };
+const STAGE = { posted: "Posted", scheduled: "Scheduled", ready: "Made, not booked", production: "In production", script: "Script only", skipped: "Skipped" };
+const COLOR = { posted: "var(--green)", scheduled: "var(--blue)", ready: "#E0A43A", production: "#BDBDB8", script: "#DADAD5", skipped: "#F1B8BA" };
+// stage filter groups: "todo" = in production + script only
+const FILTERS = [["all", "All"], ["posted", "Posted"], ["scheduled", "Scheduled"], ["ready", "Made, not booked"], ["todo", "To make"], ["skipped", "Skipped"]];
+const st = { proj: "all", stage: "all", q: "", data: null };
+
+const fmt = (iso) => {
+  if (!iso) return "";
+  const d = new Date(iso.length <= 10 ? iso + "T12:00:00" : iso);
+  const opts = iso.length <= 10 ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" };
+  return d.toLocaleString("en-US", opts);
+};
+const dur = (s) => s == null ? "" : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const k = (n) => n == null ? "" : n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : String(n);
+const match = (v) => (st.stage === "all" || v.stage === st.stage || (st.stage === "todo" && (v.stage === "production" || v.stage === "script")))
+  && (!st.q || (v.title + " " + v.slug).toLowerCase().includes(st.q));
+
+function platCell(p) {
+  if (!p) return `<td class="plat"><span class="w">—</span></td>`;
+  const label = p.status === "posted" ? "Posted" : "Scheduled";
+  const when = p.at ? ` <span class="w">${esc(fmt(p.at))}</span>` : "";
+  const body = `<span class="pill s-${p.status}"><i></i>${label}</span>${when}`;
+  return `<td class="plat">${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${body}</a>` : body}</td>`;
+}
+
+function section(g) {
+  const vids = g.videos.filter(match);
+  if (!vids.length && (st.stage !== "all" || st.q)) return "";
+  const c = g.counts, tot = c.total || 1;
+  const bar = ["posted", "scheduled", "ready", "production", "script", "skipped"].map((s) => c[s] ? `<i style="width:${c[s] / tot * 100}%;background:${COLOR[s]}" title="${STAGE[s]}: ${c[s]}"></i>` : "").join("");
+  const chip = (s, n, label) => n ? `<span class="pill s-${s}">${n} ${label}</span>` : "";
+  const views = g.videos.some((v) => (v.youtube || {}).views != null);
+  const head = `<tr><th>#</th><th>Title</th><th>Stage</th><th>Made</th><th class="num-c">Length</th>${g.platforms.map((p) => `<th>${PL[p]}</th>`).join("")}${views ? `<th class="num-c">YT views</th>` : ""}</tr>`;
+  const rows = vids.map((v) => `<tr>
+    <td class="n">${v.n}</td>
+    <td class="title">${esc(v.title)}<span class="slug">${esc(v.slug)}</span></td>
+    <td><span class="pill s-${v.stage}"><i></i>${STAGE[v.stage]}</span></td>
+    <td class="dim">${esc(fmt(v.made))}</td>
+    <td class="num-c dim">${dur(v.duration)}</td>
+    ${g.platforms.map((p) => platCell(v[p])).join("")}
+    ${views ? `<td class="num-c">${k((v.youtube || {}).views)}</td>` : ""}</tr>`).join("");
+  return `<section class="ch">
+    <div class="ch-head">
+      <span class="ch-name">${esc(g.name)}</span><span class="ch-sub">${esc(g.handle || "")} · ${PJ[g.project] || g.project} · ${g.platforms.map((p) => PL[p]).join(", ")}</span>
+      <span class="grow"></span>
+      <div class="chips">${chip("posted", c.posted, "posted")}${chip("scheduled", c.scheduled, "scheduled")}${chip("ready", c.ready, "made, not booked")}${chip("production", c.todo, "to make")}${chip("skipped", c.skipped, "skipped")}</div>
+      <div class="bar">${bar}</div>
+    </div>
+    ${g.note ? `<div class="note">${esc(g.note)}</div>` : ""}
+    <div class="scroll"><table><thead>${head}</thead><tbody>${rows || `<tr><td colspan="9" class="empty">No videos match.</td></tr>`}</tbody></table></div>
+  </section>`;
+}
+
+function render() {
+  const d = st.data;
+  if (!d) return;
+  const groups = d.channels.filter((g) => st.proj === "all" || g.project === st.proj);
+  const sum = (key) => groups.reduce((a, g) => a + g.counts[key], 0);
+  $("totals").innerHTML = [["Made", sum("made"), "dark"], ["Posted", sum("posted")], ["Scheduled", sum("scheduled")], ["Made, not booked", sum("ready")], ["To make", sum("todo")]]
+    .map(([l, n, cls]) => `<div class="t ${cls || ""}"><div class="cap">${l}</div><div class="num">${n}</div></div>`).join("");
+  const projs = [["all", "All"], ...[...new Set(d.channels.map((g) => g.project))].map((p) => [p, PJ[p] || p])];
+  $("proj").innerHTML = projs.map(([v, l]) => `<button data-v="${v}" aria-pressed="${st.proj === v}">${l}</button>`).join("");
+  $("stage").innerHTML = FILTERS.map(([v, l]) => {
+    const n = v === "all" ? sum("total") : v === "todo" ? sum("todo") : sum(v);
+    return `<button data-v="${v}" aria-pressed="${st.stage === v}">${l}<span class="n">${n}</span></button>`;
+  }).join("");
+  $("list").innerHTML = groups.map(section).join("") || `<div class="ch"><div class="empty">No videos match.</div></div>`;
+  $("upd").textContent = "Updated " + fmt(d.now);
+}
+
+$("proj").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { st.proj = b.dataset.v; render(); } });
+$("stage").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { st.stage = b.dataset.v; render(); } });
+$("q").addEventListener("input", (e) => { st.q = e.target.value.trim().toLowerCase(); render(); });
+
+async function load() {
+  try {
+    const r = await fetch((window.VIDEOS_URL || "/api/videos") + "?t=" + Date.now(), { cache: "no-store" });
+    st.data = await r.json();
+    render();
+  } catch (e) { $("upd").textContent = "Could not load data"; }
+}
+load();
+setInterval(load, 60000);
+</script>
+</body>
+</html>
