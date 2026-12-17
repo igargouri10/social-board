@@ -101,7 +101,7 @@ td.dim { color: var(--mute); white-space: nowrap; }
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const PL = { youtube: "YouTube", facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok" };
-const PJ = { videoops: "VideoOps", football: "Football", tinyarmy: "Tiny Army", gta: "Speed GTA" };
+const PJ = { videoops: "VideoOps", football: "Football", tinyarmy: "Tiny Army", village: "Nameville" };
 const STAGE = { posted: "Posted", scheduled: "Scheduled", ready: "Made, not booked", production: "In production", script: "Script only", skipped: "Skipped" };
 const COLOR = { posted: "var(--green)", scheduled: "var(--blue)", ready: "#E0A43A", production: "#BDBDB8", script: "#DADAD5", skipped: "#F1B8BA" };
 // stage filter groups: "todo" = in production + script only

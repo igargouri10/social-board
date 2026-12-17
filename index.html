@@ -184,7 +184,7 @@ function state(a) {
   if (a.days_since_post != null && a.days_since_post > 3) return ["warn", `Quiet ${a.days_since_post} days`];
   return ["", a.last_post ? (a.days_since_post ? `Posted ${a.days_since_post} d ago` : "Posted today") : "Tracking"];
 }
-const PJ = { videoops: "VideoOps", football: "Football", tinyarmy: "Tiny Army", gta: "Speed GTA" };
+const PJ = { videoops: "VideoOps", football: "Football", tinyarmy: "Tiny Army", village: "Nameville" };
 const projName = (k) => PJ[k] || (k ? k[0].toUpperCase() + k.slice(1) : "Other");
 const nextRun = (now) => { const d = new Date(now); d.setSeconds(0, 0); d.setMinutes(40); while (d <= now) d.setHours(d.getHours() + 1, 40); return d; };
 
